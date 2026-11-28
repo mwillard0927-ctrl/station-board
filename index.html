@@ -762,6 +762,8 @@ const C0={"DAYS":{"2026-11-05":{"label":"Thursday, November 5, 2026 · Cycle 0 �
     daySel.innerHTML='';Object.keys(DAYS).sort().reverse().forEach(k=>daySel.add(new Option(DAYS[k].label.split(' · ')[0],k)));
     cur=daySel.value;sel='';focusG=null;route();navUp();scrollTo({top:0});
   };
+  // open on Cycle 0 when it holds the newest day (regular load out for that day not uploaded yet)
+  {const mx=o=>Object.keys(o||{}).sort().pop()||'';if(mx(C0.DAYS)>mx(DAYS))b.click();}
 })();
 </script>
 
