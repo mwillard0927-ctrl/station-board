@@ -17,6 +17,9 @@ for p in sys.argv[1:]:
             if r: rows.append([r.group(1) or '',r.group(2),r.group(3),r.group(4),(('STG.'+r.group(5)) if r.group(5) and not r.group(5).startswith('STG.') else (r.group(5) or '')),re.sub(r'^([A-Z]+)\s*(\d+)$',r'\1 \2',r.group(6)) if not r.group(6).startswith('R') else r.group(6),r.group(7).strip()])
         lbl=d.strftime('%A, %B ')+str(d.day)+d.strftime(', %Y')+(' · '+m.group(4) if m.group(4) else '')
         out["drivers"]={"date":d.isoformat(),"label":lbl,"rows":rows}
+        # keep a copy of the original sheet for dispatch (Edit driver list → Original sheet)
+        wave='c0' if any(re.match(r'TX\s*\d+$',r[5]) for r in rows) else 'reg'
+        os.makedirs('sheets',exist_ok=True);import shutil;shutil.copyfile(p,'sheets/%s-%s.pdf'%(d.isoformat(),wave))
     elif 'Total Packages' in t:
         R={};date=None
         for b in re.split(r'\n?\f?(?=STG\.)',t):

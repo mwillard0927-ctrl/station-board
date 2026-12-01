@@ -51,5 +51,6 @@ fs.writeFileSync('index.html',s);
 const rows=(DAYS[date]?DAYS[date].rows.trim().split('\n'):[]).map(l=>{const[g,name,van,bag,stg,route,type]=l.split('|');return{g,name,van,bag,stg,route,type,load:(LOAD[date]||{})[route]||null}});
 const data={date,label:DAYS[date]?DAYS[date].label:null,tot:TOT[date]||null,drivers:rows,errors:day.errors||[],updated:new Date().toISOString()};
 fs.mkdirSync('data',{recursive:true});fs.writeFileSync('data/'+date+'.json',J(data));let L0=null;try{L0=JSON.parse(fs.readFileSync('data/latest.json','utf8')).date}catch(e){}if(!L0||date>=L0)fs.writeFileSync('data/latest.json',J(data));
+if(fs.existsSync('sheets'))for(const f of fs.readdirSync('sheets'))if(f.slice(0,10)<CUT)fs.unlinkSync('sheets/'+f);
 for(const f of fs.readdirSync('data'))if(/^\d{4}-\d\d-\d\d\.json$/.test(f)&&f.slice(0,10)<CUT)fs.unlinkSync('data/'+f);
 console.log('updated',date,'drivers',rows.length,'routes',Object.keys(LOAD[date]||{}).length,'errors',data.errors.length);
