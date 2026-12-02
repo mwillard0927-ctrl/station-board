@@ -1874,7 +1874,7 @@ function today(){var w=window.cyc0?'c0':'reg',out={};['drivers','pick'].forEach(
 function paint(){var L=document.getElementById('list'),R=document.getElementById('rows');if(!L||!R||typeof cur==='undefined')return;
   var t=today(),names=Object.keys(t);R.querySelectorAll('.nb').forEach(function(b){b.classList.toggle('allstar',names.indexOf(b.dataset.n)>=0)});
   var bar=document.getElementById('asBar');if(!bar){bar=document.createElement('div');bar.id='asBar';var lg=L.querySelector('.lg');L.insertBefore(bar,lg||R)}
-  bar.innerHTML=(names.length?'<span class="st">⭐ All-Star of the day: '+names.map(function(n){return esc(n)+' <small style="font-weight:600">('+t[n].join(' + ')+')</small>'}).join(', ')+'</span>':'<span class="st" style="background:#eef;color:#334;font-weight:700">⭐ Be first to upload today\'s sheets to become All-Star of the day</span>')+'<button type="button" id="asLb">🏆 Leaders</button>';
+  bar.innerHTML=(names.length?'<span class="st">⭐ All-Star of the day: '+names.map(function(n){return esc(n)+' <small style="font-weight:600">('+t[n].join(' + ')+')</small>'}).join(', ')+'</span>':'<span class="st" style="background:#eef;color:#334;font-weight:700">🔥 Today\'s sheets are up for grabs! Upload first and YOU are the All-Star ⭐</span>')+'<button type="button" id="asLb">🏆 Leaders</button>';
   document.getElementById('asLb').onclick=board}
 function board(){var P={};for(var k in AS.firsts){var b=AS.firsts[k].by;if(b)P[b]=(P[b]||0)+1}
   var rows=Object.keys(P).sort(function(a,b){return P[b]-P[a]||a.localeCompare(b)});
@@ -1883,5 +1883,28 @@ function board(){var P={};for(var k in AS.firsts){var b=AS.firsts[k].by;if(b)P[b
 var _rl=renderList;renderList=function(){var r=_rl.apply(this,arguments);try{paint()}catch(e){}return r};
 document.addEventListener('click',function(e){if(e.target&&e.target.id==='c0tab')setTimeout(paint,80)});
 load();setInterval(load,60000);addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+})();
+</script>
+<style>#asCele{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#5a4300 0,#1a1405 45%,#0b0b0b 100%);overflow:hidden}
+#asCele .c{text-align:center;color:#fff;font-family:system-ui,sans-serif;padding:20px;animation:asPop .6s cubic-bezier(.2,1.6,.4,1)}
+#asCele .big{font-size:64px;line-height:1;filter:drop-shadow(0 0 18px #ffd700)}#asCele h2{margin:10px 0 4px;font-size:34px;font-weight:900;color:#ffd700;text-shadow:0 0 12px rgba(255,200,0,.8)}
+#asCele p{margin:4px 0;font-size:18px;font-weight:700}#asCele button{margin-top:16px;padding:12px 26px;border:0;border-radius:12px;background:#ffd700;color:#2a1d00;font:900 18px system-ui}
+#asCele i{position:absolute;top:-20px;width:10px;height:16px;animation:asFall linear forwards}
+@keyframes asPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes asFall{to{transform:translateY(110vh) rotate(720deg)}}</style>
+<script>
+/* After an upload: if this phone's driver just claimed a sheet first, throw a party */
+(function(){
+function me(){try{return localStorage.getItem('lockName')||''}catch(e){return ''}}
+function claims(j,n){return Object.keys((j&&j.firsts)||{}).filter(function(k){return j.firsts[k].by===n})}
+function party(n,newKeys,total){var o=document.createElement('div');o.id='asCele';var conf='';var cols=['#ffd700','#ff9900','#fff','#16a34a','#2563eb','#dc2626'];
+  for(var i=0;i<90;i++)conf+='<i style="left:'+(Math.random()*100)+'%;background:'+cols[i%cols.length]+';animation-duration:'+(1.8+Math.random()*2.2)+'s;animation-delay:'+(Math.random()*.8)+'s"></i>';
+  var what=newKeys.map(function(k){var p=k.split('|');return (p[1]==='c0'?'Cycle 0 ':'')+(p[2]==='drivers'?'driver list':'pick sheet')}).join(' + ');
+  o.innerHTML=conf+'<div class="c"><div class="big">🌟⭐🌟</div><h2>YOU BEAT EVERYONE!</h2><p>'+n.replace(/[&<]/g,'')+', you\'re today\'s ALL-STAR</p><p>First to upload the '+what+' 🔥</p><p style="font-size:22px;color:#ffd700">+'+newKeys.length+' point'+(newKeys.length>1?'s':'')+' · '+total+' total</p><p style="font-size:14px;opacity:.85">Your name is glowing gold on the board for every driver to see.</p><button type="button">LET\'S GO! 🏆</button></div>';
+  o.onclick=function(e){if(e.target.tagName==='BUTTON'||e.target===o)o.remove()};document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate([80,60,80,60,200])}catch(e){}}
+function snap(){return fetch('data/allstars.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{firsts:{}}}).catch(function(){return {firsts:{}}})}
+var inp=document.getElementById('upFile');if(!inp)return;
+inp.addEventListener('change',function(){var n=me();if(!n)return;snap().then(function(before){var had=claims(before,n),tries=0;
+  var iv=setInterval(function(){if(++tries>24){clearInterval(iv);return}snap().then(function(now){var mine=claims(now,n),nw=mine.filter(function(k){return had.indexOf(k)<0});
+    if(nw.length){clearInterval(iv);party(n,nw,mine.length)}})},10000)})},true);
 })();
 </script>
