@@ -122,7 +122,7 @@ inp.onchange=async()=>{const fs=[...inp.files];inp.value='';if(!fs.length)return
   if(fs.some(f=>!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'))return say('Pick PDF files only (the Deputy driver list / pick sheet).',5000);
   if(fs.length>4)return say('Up to 4 PDFs at a time.',5000);
   btn.disabled=true;say('Uploading '+fs.length+' PDF'+(fs.length>1?'s':'')+'…');
-  try{const before=await stamp();const files=await Promise.all(fs.map(async f=>({name:f.name,b64:await b64(f)})));
+  try{const before=await stamp();const _me=(()=>{try{return localStorage.getItem('lockName')||''}catch(e){return ''}})();const files=await Promise.all(fs.map(async f=>({name:_me?f.name.replace(/\.pdf$/i,'')+'__by_'+_me.replace(/[^A-Za-z0-9]+/g,'_')+'.pdf':f.name,b64:await b64(f)})));if(!_me)setTimeout(()=>say('Tip: lock in your name first to earn ⭐ All-Star points for uploads.',6000),4000);
     const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify({files})});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||('error '+r.status));
     say('Uploaded ✓ Reading the PDFs — the board will refresh by itself in about 2 minutes.');
@@ -1851,5 +1851,37 @@ function fit(){var R=document.getElementById('rows');if(!R)return;var bs=R.query
 var _rl=renderList;renderList=function(){var r=_rl.apply(this,arguments);try{var ob=document.getElementById('outBox');if(ob)ob.remove();fit()}catch(e){}return r};
 addEventListener('resize',function(){try{fit()}catch(e){}});
 setTimeout(function(){try{renderList()}catch(e){}},50);
+})();
+</script>
+<style>
+.grid .nb.allstar{box-shadow:0 0 0 3px #ffd700,0 0 14px 4px rgba(255,200,0,.85);z-index:1}
+.grid .nb.allstar::after{content:"★";position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:20px;color:#ffd700;text-shadow:0 0 3px #7a5a00,0 0 2px #000;letter-spacing:2px;content:"★★★"}
+#asBar{display:flex;align-items:center;gap:8px;margin:2px 0 6px;font:800 14px system-ui,sans-serif}
+#asBar .st{flex:1;background:linear-gradient(90deg,#fff3b0,#ffd700);color:#3a2a00;border-radius:10px;padding:5px 10px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+#asBar button{background:var(--dark);color:#ffd700;border:0;border-radius:10px;padding:6px 10px;font:800 13px system-ui,sans-serif}
+#asOv{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
+#asOv .bx{background:#fff;border-radius:14px;width:min(92vw,420px);max-height:80vh;overflow:auto;padding:14px 16px;font-family:system-ui,sans-serif}
+#asOv h3{margin:0 0 4px;font-size:20px}#asOv p{margin:0 0 10px;color:#555;font-size:13px}
+#asOv table{width:100%;border-collapse:collapse;font-size:16px}#asOv td{padding:6px 4px;border-top:1px solid #eee}#asOv td.p{text-align:right;font-weight:900}
+#asOv button{margin-top:10px;width:100%;padding:10px;border:0;border-radius:10px;background:var(--dark);color:#fff;font:800 15px system-ui}
+</style>
+<script>
+/* All-Stars: first person to upload a day's driver list or pick sheet (per wave) gets gold stars + a point */
+(function(){var AS={firsts:{}};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function load(){fetch('data/allstars.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){AS=j;paint()}}).catch(function(){})}
+function today(){var w=window.cyc0?'c0':'reg',out={};['drivers','pick'].forEach(function(k){var f=AS.firsts[cur+'|'+w+'|'+k];if(f&&f.by)(out[f.by]=out[f.by]||[]).push(k==='drivers'?'driver list':'pick sheet')});return out}
+function paint(){var L=document.getElementById('list'),R=document.getElementById('rows');if(!L||!R||typeof cur==='undefined')return;
+  var t=today(),names=Object.keys(t);R.querySelectorAll('.nb').forEach(function(b){b.classList.toggle('allstar',names.indexOf(b.dataset.n)>=0)});
+  var bar=document.getElementById('asBar');if(!bar){bar=document.createElement('div');bar.id='asBar';var lg=L.querySelector('.lg');L.insertBefore(bar,lg||R)}
+  bar.innerHTML=(names.length?'<span class="st">⭐ All-Star of the day: '+names.map(function(n){return esc(n)+' <small style="font-weight:600">('+t[n].join(' + ')+')</small>'}).join(', ')+'</span>':'<span class="st" style="background:#eef;color:#334;font-weight:700">⭐ Be first to upload today\'s sheets to become All-Star of the day</span>')+'<button type="button" id="asLb">🏆 Leaders</button>';
+  document.getElementById('asLb').onclick=board}
+function board(){var P={};for(var k in AS.firsts){var b=AS.firsts[k].by;if(b)P[b]=(P[b]||0)+1}
+  var rows=Object.keys(P).sort(function(a,b){return P[b]-P[a]||a.localeCompare(b)});
+  var o=document.createElement('div');o.id='asOv';o.innerHTML='<div class="bx"><h3>🏆 Upload leaders</h3><p>1 point for being first to upload a day\'s driver list or pick sheet (Cycle 0 and regular count separately). Lock in your name before uploading to get credit.</p>'+(rows.length?'<table>'+rows.map(function(n,i){return '<tr><td>'+(i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.')+' '+esc(n)+'</td><td class="p">'+P[n]+'</td></tr>'}).join('')+'</table>':'<p>No points yet.</p>')+'<button type="button">Close</button></div>';
+  o.onclick=function(e){if(e.target===o||e.target.tagName==='BUTTON')o.remove()};document.body.appendChild(o)}
+var _rl=renderList;renderList=function(){var r=_rl.apply(this,arguments);try{paint()}catch(e){}return r};
+document.addEventListener('click',function(e){if(e.target&&e.target.id==='c0tab')setTimeout(paint,80)});
+load();setInterval(load,60000);addEventListener('visibilitychange',function(){if(!document.hidden)load()});
 })();
 </script>

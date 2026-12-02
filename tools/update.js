@@ -53,4 +53,9 @@ const data={date,label:DAYS[date]?DAYS[date].label:null,tot:TOT[date]||null,driv
 fs.mkdirSync('data',{recursive:true});fs.writeFileSync('data/'+date+'.json',J(data));let L0=null;try{L0=JSON.parse(fs.readFileSync('data/latest.json','utf8')).date}catch(e){}if(!L0||date>=L0)fs.writeFileSync('data/latest.json',J(data));
 if(fs.existsSync('sheets'))for(const f of fs.readdirSync('sheets'))if(f.slice(0,10)<CUT)fs.unlinkSync('sheets/'+f);
 for(const f of fs.readdirSync('data'))if(/^\d{4}-\d\d-\d\d\.json$/.test(f)&&f.slice(0,10)<CUT)fs.unlinkSync('data/'+f);
+// All-Stars: first upload of each sheet (date + wave + kind) earns a point for whoever uploaded it
+{let AS={firsts:{}};try{AS=JSON.parse(fs.readFileSync('data/allstars.json','utf8'))}catch(e){}
+ for(const kind of ['drivers','pick']){const x=day[kind];if(!x||!x.wave)continue;const key=x.date+'|'+x.wave+'|'+kind;
+   if(!AS.firsts[key])AS.firsts[key]={by:x.by||null,at:new Date().toISOString()}}
+ fs.writeFileSync('data/allstars.json',J(AS))}
 console.log('updated',date,'drivers',rows.length,'routes',Object.keys(LOAD[date]||{}).length,'errors',data.errors.length);

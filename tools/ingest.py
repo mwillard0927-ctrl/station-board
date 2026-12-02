@@ -9,6 +9,9 @@ def keep(p,day,wave,kind):
     import shutil;os.makedirs('sheets',exist_ok=True);base='sheets/%s-%s-%s'%(day,wave,kind)
     shutil.copyfile(p,base+'.pdf')
     subprocess.run(['pdftoppm','-scale-to','160','-jpeg','-f','1','-l','1','-singlefile',p,base],check=True)
+def uploader(p):
+    m=re.search(r'__by_([A-Za-z0-9._-]+?)(?:\.pdf)?$',os.path.basename(p),re.I)
+    return m.group(1).replace('_',' ').strip() if m else None
 def text(p): return subprocess.run(['pdftotext','-layout',p,'-'],capture_output=True,text=True,check=True).stdout
 out={"drivers":None,"pick":None,"errors":[]}
 for p in sys.argv[1:]:
@@ -25,6 +28,7 @@ for p in sys.argv[1:]:
         # keep a copy of the original sheet for dispatch (Edit driver list → Original sheet)
         wave='c0' if any(re.match(r'TX\s*\d+$',r[5]) for r in rows) else 'reg'
         keep(p,d.isoformat(),wave,'drivers')
+        out["drivers"]["wave"]=wave;out["drivers"]["by"]=uploader(p)
     elif 'Total Packages' in t:
         R={};date=None
         for b in re.split(r'\n?\f?(?=STG\.)',t):
@@ -62,7 +66,8 @@ for p in sys.argv[1:]:
             if bb: im=im.crop((max(bb[0]-15,0),max(bb[1]-15,0),bb[2]+15,bb[3]+15))
             f=os.path.join(tmp,'c%d.jpg'%i);im.save(f,quality=60);pics[rt]=base64.b64encode(open(f,'rb').read()).decode()
         out["pick"]={"date":date.isoformat(),"routes":R,"pics":pics}
-        keep(p,date.isoformat(),'c0' if any(k.startswith('TX') for k in R) else 'reg','pick')
+        _w='c0' if any(k.startswith('TX') for k in R) else 'reg'
+        keep(p,date.isoformat(),_w,'pick');out["pick"]["wave"]=_w;out["pick"]["by"]=uploader(p)
     else: out["errors"].append('not recognized: '+os.path.basename(p))
 D,P=out["drivers"],out["pick"]
 if D and P:
