@@ -4,6 +4,11 @@ Usage: python3 tools/ingest.py inbox/*.pdf"""
 import re,json,sys,subprocess,base64,os,glob,tempfile,datetime
 from PIL import Image,ImageOps
 MON={m:i+1 for i,m in enumerate('JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split())}
+def keep(p,day,wave,kind):
+    # original PDF + small first-page picture, shown in the board header
+    import shutil;os.makedirs('sheets',exist_ok=True);base='sheets/%s-%s-%s'%(day,wave,kind)
+    shutil.copyfile(p,base+'.pdf')
+    subprocess.run(['pdftoppm','-scale-to','160','-jpeg','-f','1','-l','1','-singlefile',p,base],check=True)
 def text(p): return subprocess.run(['pdftotext','-layout',p,'-'],capture_output=True,text=True,check=True).stdout
 out={"drivers":None,"pick":None,"errors":[]}
 for p in sys.argv[1:]:
@@ -19,7 +24,7 @@ for p in sys.argv[1:]:
         out["drivers"]={"date":d.isoformat(),"label":lbl,"rows":rows}
         # keep a copy of the original sheet for dispatch (Edit driver list → Original sheet)
         wave='c0' if any(re.match(r'TX\s*\d+$',r[5]) for r in rows) else 'reg'
-        os.makedirs('sheets',exist_ok=True);import shutil;shutil.copyfile(p,'sheets/%s-%s.pdf'%(d.isoformat(),wave))
+        keep(p,d.isoformat(),wave,'drivers')
     elif 'Total Packages' in t:
         R={};date=None
         for b in re.split(r'\n?\f?(?=STG\.)',t):
@@ -57,6 +62,7 @@ for p in sys.argv[1:]:
             if bb: im=im.crop((max(bb[0]-15,0),max(bb[1]-15,0),bb[2]+15,bb[3]+15))
             f=os.path.join(tmp,'c%d.jpg'%i);im.save(f,quality=60);pics[rt]=base64.b64encode(open(f,'rb').read()).decode()
         out["pick"]={"date":date.isoformat(),"routes":R,"pics":pics}
+        keep(p,date.isoformat(),'c0' if any(k.startswith('TX') for k in R) else 'reg','pick')
     else: out["errors"].append('not recognized: '+os.path.basename(p))
 D,P=out["drivers"],out["pick"]
 if D and P:

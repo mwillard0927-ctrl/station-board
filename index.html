@@ -1726,7 +1726,7 @@ function openEditor(w){
   var o=document.getElementById('reOv');if(!o){o=document.createElement('div');o.id='reOv';document.body.appendChild(o)}
   function oKey(a){return a[5]+'|'+a[4]}
   function draw(){var om={};orig.forEach(function(a){om[oKey(a)]=a});
-    var h='<div class="re-top"><button id="reX">‹ Back</button>'+(has.reg&&has.c0?'<button data-w="reg" class="'+(w==='reg'?'on':'')+'">Regular</button><button data-w="c0" class="'+(w==='c0'?'on':'')+'">Cycle 0</button>':'')+'<a id="rePdf" href="sheets/'+day+'-'+w+'.pdf" target="_blank">📄 Original sheet</a></div>'+
+    var h='<div class="re-top"><button id="reX">‹ Back</button>'+(has.reg&&has.c0?'<button data-w="reg" class="'+(w==='reg'?'on':'')+'">Regular</button><button data-w="c0" class="'+(w==='c0'?'on':'')+'">Cycle 0</button>':'')+'<a id="rePdf" href="sheets/'+day+'-'+w+'-drivers.pdf" target="_blank">📄 Original sheet</a></div>'+
       '<h2>Edit driver list</h2><div class="re-sub">'+esc(E.label)+' · route & staging stay with the row; change name / van / bag. Changes go live for everyone.</div>';
     R.forEach(function(a,i){var b=om[oKey(a)],ch=!b||b[1]!==a[1]||b[2]!==a[2]||b[3]!==a[3]||a[7]==='NS';
       h+='<div class="re-r'+(a[7]==='NS'?' ns':'')+(ch?' ch':'')+'" data-i="'+i+'"><input data-f="1" value="'+esc(a[1])+'" placeholder="Driver"><input data-f="2" value="'+esc(a[2])+'" placeholder="Van" inputmode="numeric"><input data-f="3" value="'+esc(a[3])+'" placeholder="Bag">'+
@@ -1735,7 +1735,7 @@ function openEditor(w){
         '<button data-ns="'+i+'">'+(a[7]==='NS'?'Undo no-show':'No-show')+'</button>'+(b?'':'<button data-rm="'+i+'">Remove</button>')+'</div></div>'});
     h+='<div class="re-act"><button id="reAdd">+ Add driver</button><button id="reRst">Reset to sheet</button><button class="sv" id="reSv">Save live</button></div>';
     o.innerHTML=h;
-    fetch('sheets/'+day+'-'+w+'.pdf',{method:'HEAD'}).then(function(r){if(!r.ok)throw 0}).catch(function(){var p=document.getElementById('rePdf');if(p){p.removeAttribute('href');p.textContent='📄 No saved sheet';p.style.opacity='.5'}})}
+    fetch('sheets/'+day+'-'+w+'-drivers.pdf',{method:'HEAD'}).then(function(r){if(!r.ok)throw 0}).catch(function(){var p=document.getElementById('rePdf');if(p){p.removeAttribute('href');p.textContent='📄 No saved sheet';p.style.opacity='.5'}})}
   draw();
   o.oninput=function(e){var t=e.target,r=t.closest('.re-r');if(!r||!t.dataset.f)return;R[+r.dataset.i][+t.dataset.f]=t.value.replace(/\|/g,'/').trim()};
   o.onchange=function(e){var t=e.target;if(t.dataset.sw==null||t.value==='')return;var i=+t.dataset.sw,j=+t.value,A=R[i],B=R[j];
@@ -1760,4 +1760,14 @@ function openEditor(w){
 window.openRosterEdit=openEditor;
 new MutationObserver(function(){var b=document.getElementById('dspLog');if(!b)return;var t=b.querySelector('.dl-top');if(!t||t.querySelector('.dl-re'))return;var a=document.createElement('button');a.className='dl-re';a.textContent='✏️ Edit driver list';a.style.cssText='background:#2563EB;color:#fff;font-weight:800;border:0;border-radius:10px;padding:8px 12px;cursor:pointer';a.onclick=function(){openEditor()};t.appendChild(a)}).observe(document.body,{childList:true,subtree:true});
 })();
+</script>
+<style>body:has(#list.hidden) .shThumb{display:none}.shThumb{position:absolute;top:calc(4px + env(safe-area-inset-top,0px));z-index:5;display:none;flex-direction:column;align-items:center;text-decoration:none}.shThumb.on{display:flex}.shThumb img{height:40px;max-width:52px;object-fit:cover;object-position:top;border:1px solid #999;border-radius:3px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}.shThumb span{font:800 8px/1.1 system-ui,sans-serif;color:#ff9900;margin-top:1px;letter-spacing:.3px}#shDrv{left:calc(44px + env(safe-area-inset-left,0px))}#shPick{right:calc(44px + env(safe-area-inset-right,0px))}</style>
+<a id="shDrv" class="shThumb" target="_blank" rel="noopener"><img alt="Driver list PDF"><span>DRIVERS</span></a><a id="shPick" class="shThumb" target="_blank" rel="noopener"><img alt="Pick list PDF"><span>PICK LIST</span></a>
+<script>
+/* header thumbnails: original driver list (left) and pick list (right) PDFs for the day/wave being shown */
+(function(){var last='',ok={};
+function has(u,cb){if(u in ok)return cb(ok[u]);fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){ok[u]=r.ok;cb(r.ok)}).catch(function(){cb(false)})}
+function set(id,base){var a=document.getElementById(id);has(base+'.pdf',function(y){if(!y){a.classList.remove('on');return}a.href=base+'.pdf';a.querySelector('img').src=base+'.jpg';a.classList.add('on')})}
+function tick(){if(typeof cur==='undefined')return;var w=window.cyc0?'c0':'reg',k=cur+'|'+w;if(k===last)return;last=k;set('shDrv','sheets/'+cur+'-'+w+'-drivers');set('shPick','sheets/'+cur+'-'+w+'-pick')}
+setInterval(tick,700);addEventListener('visibilitychange',function(){if(!document.hidden){ok={};last='';tick()}});tick()})();
 </script>
