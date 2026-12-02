@@ -1772,27 +1772,23 @@ function tick(){if(typeof cur==='undefined')return;var w=window.cyc0?'c0':'reg',
 setInterval(tick,700);addEventListener('visibilitychange',function(){if(!document.hidden){ok={};last='';tick()}});tick()})();
 </script>
 <style>
-#dlOv{position:fixed;inset:0;z-index:70;background:#111a22;color:#fff;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top,0px)) 6px calc(6px + env(safe-area-inset-bottom,0px))}
-#dlOv .dl-h{display:flex;align-items:center;gap:6px;margin-bottom:4px}#dlOv .dl-h b{flex:1;text-align:center;font:800 clamp(14px,4.2vw,22px)/1.15 system-ui,sans-serif}
-#dlOv .dl-h small{display:block;font-weight:600;font-size:.7em;color:#ffb347}
-#dlOv .dl-h button,#dlOv .dl-h a,#dlOv .dl-p button{background:#26333f;color:#fff;border:0;border-radius:9px;padding:7px 10px;font:700 13px system-ui,sans-serif;text-decoration:none}
-#dlOv .dl-g{flex:1;display:grid;gap:4px;min-height:0}
-#dlOv .dl-b{position:relative;border-radius:9px;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;padding:2px 3px;text-align:center;color:#fff;container-type:size}
-#dlOv .dl-b .n{font:800 clamp(10px,min(17cqw,30cqh),40px)/1.05 system-ui,sans-serif;word-break:normal;overflow-wrap:normal}
-#dlOv .dl-b .vb{font:700 clamp(9px,min(14cqw,19cqh),26px)/1.15 system-ui,sans-serif;margin-top:2px;opacity:.95}
-#dlOv .dl-b .vb .ch{font-weight:900;text-decoration:underline}
-#dlOv .dl-b .rt{position:absolute;right:3px;bottom:2px;font:600 clamp(7px,9cqw,12px)/1 system-ui,sans-serif;opacity:.75}
-#dlOv .dl-b .bd{position:absolute;left:4px;top:2px;font:800 12px/1 system-ui}
-#dlOv .dl-b.ns{background:#555!important;opacity:.55}#dlOv .dl-b.ns .n{text-decoration:line-through}
-#dlOv .dl-b.ns::after{content:"NO-SHOW";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-18deg);font:900 clamp(10px,16cqw,22px)/1 system-ui;color:#fff;background:#b42318;padding:2px 6px;border-radius:4px}
-#dlOv .dl-p{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:5px;font:800 15px system-ui}
-#dlOv .dl-set{position:absolute;top:54px;right:8px;background:#26333f;padding:10px;border-radius:10px;font:600 14px system-ui;display:none}#dlOv .dl-set.on{display:block}#dlOv .dl-set select{font:inherit;margin:0 4px}
+#dlOv{position:fixed;inset:0;z-index:70;background:#fff;color:#000;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top,0px)) 10px calc(8px + env(safe-area-inset-bottom,0px));font-family:Arial,Helvetica,sans-serif}
+#dlOv .dl-bar{display:flex;justify-content:space-between;margin-bottom:6px}#dlOv .dl-bar button,#dlOv .dl-bar a{background:#232f3e;color:#fff;border:0;border-radius:8px;padding:6px 12px;font:700 14px system-ui,sans-serif;text-decoration:none}
+#dlOv .dl-w{flex:1;min-height:0}
+#dlOv table{border-collapse:collapse;width:100%}#dlOv td,#dlOv th{border:1px solid #9a9a9a;padding:0 10px;text-align:center}
+#dlOv .top td{border:2px solid #000;font-weight:700;font-size:.78em;white-space:nowrap;background:#fff}
+#dlOv th{border-bottom:2px solid #000}#dlOv th.nm{background:#d9d9d9}
+#dlOv td.nm,#dlOv th.nm{text-align:left;border-left:2px solid #000;border-right:2px solid #000}#dlOv th.nm{text-align:center}
+#dlOv td:last-child,#dlOv th:last-child{border-right:2px solid #000}
+#dlOv tbody tr:nth-child(odd) td{background:#eee}#dlOv tbody tr:last-child td{border-bottom:2px solid #000}
+#dlOv .ch{font-weight:900}#dlOv tr.ns td{color:#888;background:#ddd!important}#dlOv tr.ns td.nm span{text-decoration:line-through}
+#dlOv .tag{font:800 .7em system-ui;margin-left:5px}#dlOv tr.ns .tag{color:#b42318}
+#dlOv .dl-p{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:8px;font-size:18px;color:#333}#dlOv .dl-p button{border:0;background:none;font-size:22px;color:#333;padding:0 6px}#dlOv .dl-p button:disabled{opacity:.25}
+#dlOv .upd{font-size:12px;color:#666;text-align:center;margin-top:3px}
 </style>
 <script>
-/* Simplified driver list screen: opened from the DRIVERS thumbnail */
+/* Driver list screen (spreadsheet style): opened from the DRIVERS thumbnail */
 (function(){
-var G={'1':'var(--g1)','2':'var(--g2)','3':'var(--g3)','4':'var(--g4)','5':'var(--g5)'};
-function cfg(){var c=4,r=7;try{c=+localStorage.getItem('dlCols')||4;r=+localStorage.getItem('dlRows')||7}catch(e){}return {c:c,r:r}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var page=0;
 function open(){
@@ -1802,21 +1798,21 @@ function open(){
   var orig={};(E._orig||E.rows).trim().split('\n').forEach(function(l){var a=l.split('|');orig[a[5]+'|'+a[4]]=a});
   rows.sort(function(a,b){return a[1].toLowerCase().localeCompare(b[1].toLowerCase())});
   var o=document.getElementById('dlOv');if(!o){o=document.createElement('div');o.id='dlOv';document.body.appendChild(o)}
-  function draw(){var C=cfg(),per=C.c*C.r,pages=Math.max(1,Math.ceil(rows.length/per));if(page>=pages)page=pages-1;
-    var lab=(E.label||cur).split(' · '),day=lab[0],rest=lab.slice(1).join(' · ')||(w==='c0'?'Cycle 0':'Regular');
-    var at=(window.ROSTER_AT||{})[w+'|'+cur];var upd=at?' · Updated '+new Date(at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
-    var h='<div class="dl-h"><button data-a="x">‹</button><b>'+esc(day)+'<small>'+esc(w==='c0'?(/cycle/i.test(rest)?rest:'Cycle 0 · '+rest):rest)+esc(upd)+'</small></b><a href="sheets/'+cur+'-'+w+'-drivers.pdf" target="_blank" rel="noopener">📄 PDF</a><button data-a="s">⚙</button></div>';
-    h+='<div class="dl-set">Columns <select data-k="dlCols">'+[2,3,4,5].map(function(n){return '<option'+(n===C.c?' selected':'')+'>'+n+'</option>'}).join('')+'</select> Rows <select data-k="dlRows">'+[4,5,6,7,8,9].map(function(n){return '<option'+(n===C.r?' selected':'')+'>'+n+'</option>'}).join('')+'</select></div>';
-    h+='<div class="dl-g" style="grid-template-columns:repeat('+C.c+',1fr);grid-template-rows:repeat('+C.r+',1fr)">';
-    rows.slice(page*per,page*per+per).forEach(function(a){var b=orig[a[5]+'|'+a[4]],add=!b,vch=b&&b[2]!==a[2],bch=b&&b[3]!==a[3],nch=b&&b[1]!==a[1],ns=a[7]==='NS';
-      h+='<div class="dl-b'+(ns?' ns':'')+'" style="background:'+(G[a[0]]||'#5b6670')+'">'+(add?'<span class="bd">+</span>':(vch||bch||nch)&&!ns?'<span class="bd">✎</span>':'')+'<div class="n">'+esc(a[1])+'</div><div class="vb">'+(vch?'<span class="ch">':'')+'Van '+esc(a[2]||'—')+(vch?'</span>':'')+' · '+(bch?'<span class="ch">':'')+esc(a[3]||'—')+(bch?'</span>':'')+'</div><span class="rt">'+esc(a[5]||'')+'</span></div>'});
-    h+='</div>'+(pages>1?'<div class="dl-p"><button data-a="p">◀</button>Page '+(page+1)+' of '+pages+'<button data-a="n">▶</button></div>':'');
-    o.innerHTML=h}
+  var lab=(E.label||cur).split(' · '),day=lab[0],rest=lab.slice(1).join(' · ');var wave=w==='c0'?(/cycle/i.test(rest)?rest:'Cycle 0 · '+rest):(rest.replace(/WK\s*\d+\s*·?\s*/,'')||'Regular');
+  function draw(){
+    o.innerHTML='<div class="dl-bar"><button data-a="x">‹ Back</button><a href="sheets/'+cur+'-'+w+'-drivers.pdf" target="_blank" rel="noopener">📄 PDF</a></div><div class="dl-w"></div><div class="dl-p"></div>';
+    var wrap=o.querySelector('.dl-w'),H=wrap.clientHeight,fs=Math.max(15,Math.min(24,Math.floor(o.clientWidth/22)));
+    var rh=Math.round(fs*1.75),hdr=rh*2+8,per=Math.max(5,Math.floor((H-hdr)/rh)),pages=Math.max(1,Math.ceil(rows.length/per));if(page>=pages)page=pages-1;
+    var h='<table style="font-size:'+fs+'px"><tr class="top" style="height:'+rh+'px"><td colspan="2" style="text-align:left">'+esc(day)+'</td><td>'+esc(wave)+'</td></tr><tr style="height:'+rh+'px"><th class="nm" style="font-size:1.3em">Name</th><th>Van</th><th>Bag/Phone</th></tr><tbody>';
+    rows.slice(page*per,page*per+per).forEach(function(a){var b=orig[a[5]+'|'+a[4]],add=!b,ns=a[7]==='NS',vch=b&&b[2]!==a[2],bch=b&&b[3]!==a[3],nch=b&&b[1]!==a[1];
+      h+='<tr class="'+(ns?'ns':'')+'" style="height:'+rh+'px"><td class="nm"><span'+(nch?' class="ch"':'')+'>'+esc(a[1])+'</span>'+(ns?'<span class="tag">NO-SHOW</span>':add?'<span class="tag">+</span>':(vch||bch||nch)?'<span class="tag">✎</span>':'')+'</td><td'+(vch?' class="ch"':'')+'>'+esc(a[2]||'—')+'</td><td'+(bch?' class="ch"':'')+'>'+esc(a[3]||'—')+'</td></tr>'});
+    h+='</tbody></table>';var at=(window.ROSTER_AT||{})[w+'|'+cur];if(at)h+='<div class="upd">Updated by dispatch '+new Date(at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</div>';
+    wrap.innerHTML=h;
+    o.querySelector('.dl-p').innerHTML='<button data-a="p"'+(page?'':' disabled')+'>◀</button>Page '+(page+1)+' of '+pages+'<button data-a="n"'+(page<pages-1?'':' disabled')+'>▶</button>';
+    o._pages=pages}
   o.onclick=function(e){var t=e.target.closest('[data-a]');if(!t)return;var a=t.dataset.a;
-    if(a==='x'){o.remove();return}if(a==='s'){o.querySelector('.dl-set').classList.toggle('on');return}
-    var C=cfg(),pages=Math.max(1,Math.ceil(rows.length/(C.c*C.r)));if(a==='p'&&page>0)page--;if(a==='n'&&page<pages-1)page++;draw()};
-  o.onchange=function(e){var k=e.target.dataset.k;if(!k)return;try{localStorage.setItem(k,e.target.value)}catch(x){}page=0;draw();o.querySelector('.dl-set').classList.add('on')};
-  page=0;draw()}
+    if(a==='x'){o.remove();removeEventListener('resize',draw);return}if(a==='p'&&page>0)page--;if(a==='n'&&page<o._pages-1)page++;draw()};
+  page=0;draw();addEventListener('resize',draw)}
 var a=document.getElementById('shDrv');if(a)a.addEventListener('click',function(e){e.preventDefault();open()});
 window.openDriverList=open;
 })();
