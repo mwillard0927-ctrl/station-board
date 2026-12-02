@@ -1821,4 +1821,30 @@ window.openDriverList=open;
 #shPick{display:none!important}#shDrv{left:auto!important;right:calc(44px + env(safe-area-inset-right,0px))!important}
 #hdrBtn{left:calc(48px + env(safe-area-inset-left,0px))!important;transform:none!important}
 #list .hint{text-align:left!important;padding-left:36px}</style>
-<style>#dlOv .dl-orig{display:flex;align-items:center;gap:6px}#dlOv .dl-orig .dp{background:#fff;color:#232f3e;border-radius:5px;padding:1px 6px;font:800 12px system-ui;letter-spacing:.2px}</style><style>#dlOv .dl-p{font-size:26px;font-weight:700;gap:28px;margin-top:10px;padding:6px 0}#dlOv .dl-p button{font-size:40px;padding:4px 18px;line-height:1}</style>
+<style>#dlOv .dl-orig{display:flex;align-items:center;gap:6px}#dlOv .dl-orig .dp{background:#fff;color:#232f3e;border-radius:5px;padding:1px 6px;font:800 12px system-ui;letter-spacing:.2px}</style><style>#dlOv .dl-p{font-size:26px;font-weight:700;gap:28px;margin-top:10px;padding:6px 0}#dlOv .dl-p button{font-size:40px;padding:4px 18px;line-height:1}</style><style>#outBox{margin:8px 0 4px;border:2px solid var(--dark);border-radius:10px;background:#fff;padding:8px 10px;font-size:14px;color:var(--ink,#111)}#outBox h3{margin:0 0 4px;font-size:15px;font-weight:900;display:flex;justify-content:space-between}#outBox h3 small{font-weight:600;color:#666;font-size:12px}#outBox ul{margin:0;padding:0;list-style:none}#outBox li{padding:3px 0;border-top:1px solid #e5e5e5;display:flex;gap:8px;align-items:center}#outBox li:first-child{border-top:0}#outBox .t{font:800 11px system-ui;padding:1px 6px;border-radius:5px;color:#fff;flex:none}#outBox .ns{background:#b42318}#outBox .sw{background:#2563eb}#outBox .ad{background:#16a34a}#outBox .none{color:#555;font-weight:600}</style>
+<script>
+/* #1 bigger name buttons when there's room; #3 "Who's out today" box */
+(function(){
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function box(){var L=document.getElementById('list'),R=document.getElementById('rows');if(!L||!R)return;var b=document.getElementById('outBox');
+  if(focusG!=null){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='outBox';}var c0=document.getElementById('c0row');if(c0)L.insertBefore(b,c0);else L.appendChild(b);
+  var w=window.cyc0?'c0':'reg',E=window.rosterStore?window.rosterStore(w)[cur]:null;if(!E){b.remove();return}
+  var now=E.rows.trim().split('\n').filter(Boolean).map(function(l){return l.split('|')}),orig={};(E._orig||E.rows).trim().split('\n').forEach(function(l){var a=l.split('|');orig[a[5]+'|'+a[4]]=a});
+  var items=[];now.forEach(function(a){var o=orig[a[5]+'|'+a[4]];
+    if(a[7]==='NS')items.push('<span class="t ns">NO-SHOW</span><b>'+esc(a[1])+'</b> '+esc(a[5]));
+    else if(!o)items.push('<span class="t ad">FILL-IN</span><b>'+esc(a[1])+'</b> Van '+esc(a[2]||'—')+' · '+esc(a[3]||'—')+' '+esc(a[5]));
+    else if(o[1]!==a[1]||o[2]!==a[2]||o[3]!==a[3]){var ch=[];if(o[1]!==a[1])ch.push(esc(o[1])+' → '+esc(a[1]));if(o[2]!==a[2])ch.push('Van '+esc(o[2])+' → '+esc(a[2]));if(o[3]!==a[3])ch.push(esc(o[3])+' → '+esc(a[3]));items.push('<span class="t sw">CHANGE</span><b>'+esc(a[1])+'</b> '+ch.join(', '))}});
+  var at=(window.ROSTER_AT||{})[w+'|'+cur];
+  b.innerHTML='<h3>Who\'s out today'+(at?'<small>updated '+new Date(at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</small>':'')+'</h3>'+(items.length?'<ul><li>'+items.join('</li><li>')+'</li></ul>':'<div class="none">No changes from the Deputy sheet.</div>')}
+function fit(){var R=document.getElementById('rows');if(!R)return;var bs=R.querySelectorAll('.nb');
+  bs.forEach(function(x){x.style.height=''});R.style.gridAutoRows='';
+  if(focusG!=null||!R.classList.contains('six')||!bs.length)return;
+  var n=Math.ceil(bs.length/6),base=96,after=0;['outBox','c0row'].forEach(function(id){var e=document.getElementById(id);if(e)after+=e.offsetHeight+12});
+  var space=window.innerHeight-R.getBoundingClientRect().bottom-window.scrollY*0-after-10;if(space<=8)return;
+  var h=Math.min(150,Math.floor(base+space/n));if(h<=base)return;R.style.gridAutoRows=h+'px';bs.forEach(function(x){x.style.height=h+'px'})}
+var _rl=renderList;renderList=function(){var r=_rl.apply(this,arguments);try{var ob=document.getElementById('outBox');if(ob)ob.remove();fit()}catch(e){}return r};
+addEventListener('resize',function(){try{fit()}catch(e){}});
+setTimeout(function(){try{renderList()}catch(e){}},50);
+})();
+</script>
