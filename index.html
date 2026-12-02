@@ -1800,9 +1800,9 @@ function open(){
   var o=document.getElementById('dlOv');if(!o){o=document.createElement('div');o.id='dlOv';document.body.appendChild(o)}
   var lab=(E.label||cur).split(' · '),day=lab[0],rest=lab.slice(1).join(' · ');var wave=w==='c0'?(/cycle/i.test(rest)?rest:'Cycle 0 · '+rest):(rest.replace(/WK\s*\d+\s*·?\s*/,'')||'Regular');
   function draw(){
-    o.innerHTML='<div class="dl-bar"><button data-a="x">‹ Back</button><a href="sheets/'+cur+'-'+w+'-drivers.pdf" target="_blank" rel="noopener">📄 PDF</a></div><div class="dl-w"></div><div class="dl-p"></div>';
+    o.innerHTML='<div class="dl-bar"><button data-a="x">‹ Back</button><a href="sheets/'+cur+'-'+w+'-drivers.pdf" target="_blank" rel="noopener" class="dl-orig"><span class="dp">Deputy</span> — Original PDF</a></div><div class="dl-w"></div><div class="dl-p"></div>';
     var wrap=o.querySelector('.dl-w'),H=wrap.clientHeight,fs=Math.max(15,Math.min(24,Math.floor(o.clientWidth/22)));
-    var rh=Math.round(fs*1.75),hdr=rh*2+8,per=Math.max(5,Math.floor((H-hdr)/rh)),pages=Math.max(1,Math.ceil(rows.length/per));if(page>=pages)page=pages-1;
+    var rh=Math.round(fs*1.75),hdr=rh*2+8,per=Math.max(5,Math.floor((H-hdr)/rh)-1),pages=Math.max(1,Math.ceil(rows.length/per));if(page>=pages)page=pages-1;
     var h='<table style="font-size:'+fs+'px"><tr class="top" style="height:'+rh+'px"><td colspan="2" style="text-align:left">'+esc(day)+'</td><td>'+esc(wave)+'</td></tr><tr style="height:'+rh+'px"><th class="nm" style="font-size:1.3em">Name</th><th>Van</th><th>Bag/Phone</th></tr><tbody>';
     rows.slice(page*per,page*per+per).forEach(function(a){var b=orig[a[5]+'|'+a[4]],add=!b,ns=a[7]==='NS',vch=b&&b[2]!==a[2],bch=b&&b[3]!==a[3],nch=b&&b[1]!==a[1];
       h+='<tr class="'+(ns?'ns':'')+'" style="height:'+rh+'px"><td class="nm"><span'+(nch?' class="ch"':'')+'>'+esc(a[1])+'</span>'+(ns?'<span class="tag">NO-SHOW</span>':add?'<span class="tag">+</span>':(vch||bch||nch)?'<span class="tag">✎</span>':'')+'</td><td'+(vch?' class="ch"':'')+'>'+esc(a[2]||'—')+'</td><td'+(bch?' class="ch"':'')+'>'+esc(a[3]||'—')+'</td></tr>'});
@@ -1821,3 +1821,4 @@ window.openDriverList=open;
 #shPick{display:none!important}#shDrv{left:auto!important;right:calc(44px + env(safe-area-inset-right,0px))!important}
 #hdrBtn{left:calc(48px + env(safe-area-inset-left,0px))!important;transform:none!important}
 #list .hint{text-align:left!important;padding-left:36px}</style>
+<style>#dlOv .dl-orig{display:flex;align-items:center;gap:6px}#dlOv .dl-orig .dp{background:#fff;color:#232f3e;border-radius:5px;padding:1px 6px;font:800 12px system-ui;letter-spacing:.2px}</style><style>#dlOv .dl-p{font-size:26px;font-weight:700;gap:28px;margin-top:10px;padding:6px 0}#dlOv .dl-p button{font-size:40px;padding:4px 18px;line-height:1}</style>
