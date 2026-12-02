@@ -1817,3 +1817,7 @@ var a=document.getElementById('shDrv');if(a)a.addEventListener('click',function(
 window.openDriverList=open;
 })();
 </script>
+<style>/* header layout: date + hint anchored next to UPLOAD PDF; DRIVERS thumbnail on the right; no pick list thumbnail */
+#shPick{display:none!important}#shDrv{left:auto!important;right:calc(44px + env(safe-area-inset-right,0px))!important}
+#hdrBtn{left:calc(48px + env(safe-area-inset-left,0px))!important;transform:none!important}
+#list .hint{text-align:left!important;padding-left:36px}</style>
