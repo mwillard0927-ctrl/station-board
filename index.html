@@ -883,7 +883,7 @@ const lbl=()=>{const o=document.body.classList.contains('hdrOpen');const v=daySe
   b.style.top=o?(h.getBoundingClientRect().height+8)+'px':''};
 b.onclick=e=>{e.stopPropagation();document.body.classList.toggle('hdrOpen');setTimeout(lbl,320);lbl()};
 document.addEventListener('click',e=>{if(!e.target.isConnected||e.composedPath().includes(h))return;if(document.body.classList.contains('hdrOpen')&&!h.contains(e.target)&&e.target!==b){document.body.classList.remove('hdrOpen');lbl()}});
-daySel.addEventListener('change',()=>setTimeout(lbl,50));['dPrev','dNext'].forEach(id=>{const x=document.getElementById(id);x&&x.addEventListener('click',()=>setTimeout(lbl,50))});
+daySel.addEventListener('change',()=>setTimeout(lbl,50));['dPrev','dNext','c0tab'].forEach(id=>{const x=document.getElementById(id);x&&x.addEventListener('click',()=>setTimeout(lbl,50))});
 new MutationObserver(()=>{if(document.body.classList.contains('hdrOpen'))lbl()}).observe(h,{childList:true,subtree:true});
 lbl();
 })();
@@ -1767,7 +1767,12 @@ new MutationObserver(function(){var b=document.getElementById('dspLog');if(!b)re
 /* header thumbnails: original driver list (left) and pick list (right) PDFs for the day/wave being shown */
 (function(){var last='',ok={};
 function has(u,cb){if(u in ok)return cb(ok[u]);fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){ok[u]=r.ok;cb(r.ok)}).catch(function(){cb(false)})}
-function set(id,base){var a=document.getElementById(id);has(base+'.pdf',function(y){if(!y){a.classList.remove('on');return}a.href=base+'.pdf';a.querySelector('img').src=base+'.jpg';a.classList.add('on')})}
+var GEN='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 52"><rect x="1" y="1" width="38" height="50" rx="3" fill="#fff" stroke="#999"/><rect x="5" y="6" width="30" height="5" fill="#bbb"/>'+[14,19,24,29,34,39,44].map(function(y){return '<rect x="5" y="'+y+'" width="30" height="2.4" fill="#d5d5d5"/>'}).join('')+'</svg>');
+function set(id,base){var a=document.getElementById(id);has(base+'.pdf',function(y){
+  if(y){a.href=base+'.pdf';a.querySelector('img').src=base+'.jpg';a.classList.add('on');a.dataset.pdf='1';return}
+  var w=window.cyc0?'c0':'reg',st=id==='shDrv'&&window.rosterStore?window.rosterStore(w):null;
+  if(st&&st[cur]){a.removeAttribute('href');a.querySelector('img').src=GEN;a.classList.add('on');a.dataset.pdf='';return}
+  a.classList.remove('on')})}
 function tick(){if(typeof cur==='undefined')return;var w=window.cyc0?'c0':'reg',k=cur+'|'+w;if(k===last)return;last=k;set('shDrv','sheets/'+cur+'-'+w+'-drivers');set('shPick','sheets/'+cur+'-'+w+'-pick')}
 setInterval(tick,700);addEventListener('visibilitychange',function(){if(!document.hidden){ok={};last='';tick()}});tick()})();
 </script>
@@ -1800,7 +1805,7 @@ function open(){
   var o=document.getElementById('dlOv');if(!o){o=document.createElement('div');o.id='dlOv';document.body.appendChild(o)}
   var lab=(E.label||cur).split(' · '),day=lab[0],rest=lab.slice(1).join(' · ');var wave=w==='c0'?(/cycle/i.test(rest)?rest:'Cycle 0 · '+rest):(rest.replace(/WK\s*\d+\s*·?\s*/,'')||'Regular');
   function draw(){
-    o.innerHTML='<div class="dl-bar"><button data-a="x">‹ Back</button><a href="sheets/'+cur+'-'+w+'-drivers.pdf" target="_blank" rel="noopener" class="dl-orig"><span class="dp">Deputy</span> — Original PDF</a></div><div class="dl-w"></div><div class="dl-p"></div>';
+    o.innerHTML='<div class="dl-bar"><button data-a="x">‹ Back</button><a href="sheets/'+cur+'-'+w+'-drivers.pdf" target="_blank" rel="noopener" class="dl-orig"'+(document.getElementById('shDrv').dataset.pdf?'':' style="visibility:hidden"')+'><span class="dp">Deputy</span> — Original PDF</a></div><div class="dl-w"></div><div class="dl-p"></div>';
     var wrap=o.querySelector('.dl-w'),H=wrap.clientHeight,fs=Math.max(15,Math.min(24,Math.floor(o.clientWidth/22)));
     var rh=Math.round(fs*1.75),hdr=rh*2+8,per=Math.max(5,Math.floor((H-hdr)/rh)-1),pages=Math.max(1,Math.ceil(rows.length/per));if(page>=pages)page=pages-1;
     var h='<table style="font-size:'+fs+'px"><tr class="top" style="height:'+rh+'px"><td colspan="2" style="text-align:left">'+esc(day)+'</td><td>'+esc(wave)+'</td></tr><tr style="height:'+rh+'px"><th class="nm" style="font-size:1.3em">Name</th><th>Van</th><th>Bag/Phone</th></tr><tbody>';
